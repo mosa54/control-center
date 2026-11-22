@@ -54,6 +54,14 @@ export interface ScenarioEvent {
     roles?: RoleChecklist[];  // 주체별 체크리스트 (없으면 기존 앞면 전용 카드)
 }
 
+// 이전 제목으로 저장된 송도 32번 메시지도 현재 카드와 연결한다.
+function normalizeScenarioTitle(event: ScenarioEvent): ScenarioEvent {
+    if (event.time_label?.trim() === '14:12' && event.title?.trim() === '1차 상황판단회의 최종 준비') {
+        return { ...event, title: '1차 상황판단회의 준비' };
+    }
+    return event;
+}
+
 // 훈련 시나리오 PDF 정보
 export interface TrainingScenarioPdfInfo {
     fileUrl: string;
@@ -188,7 +196,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 .select('*')
                 .order('sort_order');
             if (events) {
-                setScenarioEvents(events as ScenarioEvent[]);
+                setScenarioEvents(events.map(normalizeScenarioTitle));
             }
         } catch (error) {
             console.error('Error fetching data:', error);
@@ -260,7 +268,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                         .select('*')
                         .order('sort_order');
                     if (events) {
-                        setScenarioEvents(events as ScenarioEvent[]);
+                        setScenarioEvents(events.map(normalizeScenarioTitle));
                     }
                 }
             )
@@ -461,7 +469,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // === 상황부여 타임라인 액션 ===
     const fetchScenarioEventsLocal = async () => {
         const { data } = await supabase.from('scenario_events').select('*').order('sort_order');
-        if (data) setScenarioEvents(data as ScenarioEvent[]);
+        if (data) setScenarioEvents(data.map(normalizeScenarioTitle));
     };
 
     const addScenarioEvent = useCallback(async (event: Omit<ScenarioEvent, 'id' | 'created_at'>) => {
