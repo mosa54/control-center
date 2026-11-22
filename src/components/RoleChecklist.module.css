@@ -14,3 +14,9 @@
 .item input { flex: none; width: 17px; height: 17px; margin: 2px 0 0; accent-color: #185653; }
 .item small { display: block; color: #42615f; font-size: 12px; margin-top: 3px; }
 .done { text-decoration: line-through; color: #566975; }
+.forms { margin: 4px 0 14px; padding: 4px 0 4px 12px; border-left: 2px solid #aacac5; word-break: keep-all; overflow-wrap: anywhere; }
+.forms h4 { margin: 0 0 6px; color: #32665f; font-size: 13px; font-weight: 700; }
+.forms dl, .forms dd { margin: 0; }
+.forms dl > div + div { margin-top: 9px; }
+.forms dt { font-size: 14px; font-weight: 650; line-height: 1.5; }
+.forms dd { margin-top: 2px; font-size: 13px; line-height: 1.5; color: #475968; }

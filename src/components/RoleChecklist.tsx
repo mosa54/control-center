@@ -1,6 +1,7 @@
 'use client';
 
-import type { RoleChecklist as Role, TaskCheckInfo } from '@/lib/store';
+import type { TaskCheckInfo } from '@/lib/store';
+import type { MissionRole as Role } from '@/lib/songdoMissionForms';
 import styles from './RoleChecklist.module.css';
 
 interface Props {
@@ -37,9 +38,9 @@ export default function RoleChecklist({ eventId, roles, checkedTasks, onToggleTa
                             <details key={role.roleName} className={styles.group} open>
                                 <summary>
                                     <span className={styles.groupName}>{role.roleName}</span>
-                                    <span className={styles.count} aria-label={`총 ${role.tasks.length}개 중 ${complete}개 완료`}>
+                                    {role.tasks.length > 0 && <span className={styles.count} aria-label={`총 ${role.tasks.length}개 중 ${complete}개 완료`}>
                                         {complete} / {role.tasks.length}
-                                    </span>
+                                    </span>}
                                 </summary>
                                 <ul>
                                     {role.tasks.map((task, i) => {
@@ -63,6 +64,19 @@ export default function RoleChecklist({ eventId, roles, checkedTasks, onToggleTa
                                         );
                                     })}
                                 </ul>
+                                {!!role.forms?.length && (
+                                    <div className={styles.forms}>
+                                        <h4>작성 서식</h4>
+                                        <dl>
+                                            {role.forms.map(form => (
+                                                <div key={form.number}>
+                                                    <dt>{form.name}</dt>
+                                                    <dd>{form.instruction}{form.number === 5 && ' · 상황처리반 공동 작성'}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
+                                    </div>
+                                )}
                             </details>
                         );
                     })}

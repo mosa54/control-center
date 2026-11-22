@@ -1113,7 +1113,7 @@ body.roster-preview-open .roster-page .page-content {
 }
 
 .scenario-card-desc {
-  font-size: 13px;
+  font-size: calc(13px + 1pt);
   color: #757575;
   line-height: 1.5;
   margin-top: 4px;

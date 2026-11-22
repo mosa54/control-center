@@ -5,6 +5,7 @@ import { ScenarioEvent } from '@/lib/store';
 import { useApp } from '@/lib/store';
 import RoleChecklist from './RoleChecklist';
 import songdoCards from '@/lib/songdoTsunamiCards.json';
+import { withMissionForms } from '@/lib/songdoMissionForms';
 
 const hexToRgba = (hex: string, alpha: number) => {
     // 임시 색상 처리 대비 (ex: currentColor)
@@ -33,7 +34,8 @@ export default function FlipCard({ ev, cat, isNew }: FlipCardProps) {
         card.title === ev.title?.trim() && card.time === ev.time_label?.trim()
     );
     const beforeArrival = scenarioCard !== undefined && scenarioCard.number < 20;
-    const roles = beforeArrival ? undefined : (assignedRoles?.length ? assignedRoles : scenarioCard?.roles);
+    const baseRoles = assignedRoles?.length ? assignedRoles : scenarioCard?.roles ?? [];
+    const roles = beforeArrival ? [] : withMissionForms(baseRoles, scenarioCard?.number ?? 0);
 
     return (
         <MessageCardFaces
