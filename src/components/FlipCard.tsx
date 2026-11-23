@@ -31,11 +31,11 @@ export default function FlipCard({ ev, cat, isNew }: FlipCardProps) {
     const { taskChecks, fetchTaskChecks, toggleTaskCheck } = useApp();
     const assignedRoles = ev.roles?.filter(role => role.tasks?.length);
     const scenarioCard = songdoCards.find(card =>
-        card.title === ev.title?.trim() && card.time === ev.time_label?.trim()
+        card.title === ev.title?.trim() &&
+        (card.time === ev.time_label?.trim() || card.description === ev.description?.trim())
     );
-    const beforeArrival = scenarioCard !== undefined && scenarioCard.number < 20;
     const baseRoles = assignedRoles?.length ? assignedRoles : scenarioCard?.roles ?? [];
-    const roles = beforeArrival ? [] : withMissionForms(baseRoles, scenarioCard?.number ?? 0);
+    const roles = withMissionForms(baseRoles, scenarioCard?.number ?? 0);
 
     return (
         <MessageCardFaces
@@ -44,7 +44,7 @@ export default function FlipCard({ ev, cat, isNew }: FlipCardProps) {
             checklist={roles?.length ? (
                 <RoleChecklist eventId={ev.id} roles={roles} checkedTasks={taskChecks[ev.id] || {}}
                     onToggleTask={id => toggleTaskCheck(ev.id, id)} />
-            ) : undefined}
+            ) : <p>이 메시지에 등록된 세부임무가 없습니다.</p>}
         >
             <div className="scenario-card-header" style={{
                 background: `linear-gradient(to right, ${hexToRgba(cat.color, 0.08)}, transparent)`,

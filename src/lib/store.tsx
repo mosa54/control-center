@@ -56,7 +56,7 @@ export interface ScenarioEvent {
 
 // 이전 제목으로 저장된 송도 32번 메시지도 현재 카드와 연결한다.
 function normalizeScenarioTitle(event: ScenarioEvent): ScenarioEvent {
-    if (event.time_label?.trim() === '14:12' && event.title?.trim() === '1차 상황판단회의 최종 준비') {
+    if (event.title?.trim() === '1차 상황판단회의 최종 준비') {
         return { ...event, title: '1차 상황판단회의 준비' };
     }
     return event;
