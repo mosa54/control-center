@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
-import { reportEditor } from '@/lib/reportEditor';
-import ReportEditorDialog from '@/components/ReportEditorDialog';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
@@ -17,6 +15,44 @@ type AccidentReportData = NormalizedReportFileData;
 // 기존 단일 파일 데이터를 새 형식으로 변환
 function migrateData(raw: unknown): AccidentReportData | null {
     return normalizeReportFileData(raw);
+}
+
+function PinModal({ onSuccess, onCancel }: { onSuccess: () => void; onCancel: () => void }) {
+    const [pin, setPin] = useState('');
+    const [error, setError] = useState(false);
+
+    const handleSubmit = () => {
+        if (pin === '1234') {
+            onSuccess();
+        } else {
+            setError(true);
+        }
+    };
+
+    return (
+        <div className="pin-overlay">
+            <div className="pin-modal">
+                <h3>🔒 PIN 입력</h3>
+                <p style={{ fontSize: '14px', color: '#757575', marginBottom: '16px' }}>
+                    보고서 업로드를 위해 PIN을 입력하세요
+                </p>
+                <input
+                    type="password"
+                    value={pin}
+                    onChange={(e) => { setPin(e.target.value); setError(false); }}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
+                    placeholder="····"
+                    maxLength={4}
+                    autoFocus
+                />
+                {error && <p style={{ color: '#D32F2F', fontSize: '14px', marginBottom: '8px' }}>잘못된 PIN입니다.</p>}
+                <div className="pin-modal-actions">
+                    <button className="btn btn-secondary" onClick={onCancel}>취소</button>
+                    <button className="btn btn-primary" onClick={handleSubmit}>확인</button>
+                </div>
+            </div>
+        </div>
+    );
 }
 
 /* 이미지 리사이즈 및 압축 함수 */
@@ -62,7 +98,7 @@ function AccidentReportContent() {
     const roleParam = isObserver ? '?role=observer' : '';
 
     const [isAuthed, setIsAuthed] = useState(false);
-    const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+    const [showPinModal, setShowPinModal] = useState(false);
     const [showFullscreen, setShowFullscreen] = useState(false);
     const [data, setData] = useState<AccidentReportData | null>(null);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -233,7 +269,7 @@ function AccidentReportContent() {
         setUploadProgress({ phase: 'uploading', percent: 0 });
         try {
             const saveData = await prepareReportFileDataForSave('accident', data, setUploadProgress);
-            const { error } = await reportEditor
+            const { error } = await supabase
                 .from('reports')
                 .upsert({ id: 'accident', data: saveData, updated_at: new Date().toISOString() });
             if (error) throw error;
@@ -259,7 +295,7 @@ function AccidentReportContent() {
 
     const handleEdit = () => {
         if (isAuthed) return;
-        setShowPasswordDialog(true);
+        setShowPinModal(true);
     };
 
     const handleOpenFullscreen = useCallback(() => {
@@ -295,7 +331,7 @@ function AccidentReportContent() {
                             {hasFiles ? `업로드됨: ${fileNames}` : '보고서 파일(PDF, 이미지)을 업로드하거나 확인할 수 있습니다'}
                         </p>
                         <button className="btn btn-primary btn-block" onClick={handleEdit}>
-                            🔒 파일 업로드
+                            🔒 PIN 입력하여 파일 업로드
                         </button>
                         <button
                             className="btn btn-secondary btn-block"
@@ -308,10 +344,10 @@ function AccidentReportContent() {
                     </div>
                 </div>
 
-                {showPasswordDialog && (
-                    <ReportEditorDialog
-                        onSuccess={() => { setIsAuthed(true); setShowPasswordDialog(false); }}
-                        onCancel={() => setShowPasswordDialog(false)}
+                {showPinModal && (
+                    <PinModal
+                        onSuccess={() => { setIsAuthed(true); setShowPinModal(false); }}
+                        onCancel={() => setShowPinModal(false)}
                     />
                 )}
 

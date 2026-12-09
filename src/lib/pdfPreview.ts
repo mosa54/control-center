@@ -1,7 +1,6 @@
 'use client';
 
 import { supabase } from './supabase';
-import { reportEditor } from './reportEditor';
 
 let pdfViewerPromise: Promise<void> | null = null;
 const PDF_WORKER_SRC = '/pdf.worker.min.mjs';
@@ -108,15 +107,12 @@ function revokeLocalObjectUrl(fileData: string) {
     }
 }
 
-async function uploadReportFileWithProgress(
+function uploadReportFileWithProgress(
     storagePath: string,
     file: File,
     contentType: string,
     onProgress?: (loaded: number, total: number) => void,
 ): Promise<void> {
-    const { data: { session }, error } = await reportEditor.auth.getSession();
-    if (error || !session) throw new Error('보고서 편집 비밀번호를 다시 확인해 주세요.');
-
     return new Promise((resolve, reject) => {
         if (!supabaseUrl || !supabaseKey) {
             reject(new Error('Supabase URL or anon key is missing.'));
@@ -127,7 +123,7 @@ async function uploadReportFileWithProgress(
         const xhr = new XMLHttpRequest();
         xhr.open('POST', `${supabaseUrl}/storage/v1/object/${REPORT_FILE_BUCKET}/${encodedPath}`);
         xhr.setRequestHeader('apikey', supabaseKey);
-        xhr.setRequestHeader('Authorization', `Bearer ${session.access_token}`);
+        xhr.setRequestHeader('Authorization', `Bearer ${supabaseKey}`);
         xhr.setRequestHeader('x-upsert', 'true');
         xhr.setRequestHeader('Content-Type', contentType || file.type || 'application/octet-stream');
 

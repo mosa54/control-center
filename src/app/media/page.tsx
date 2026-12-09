@@ -3,8 +3,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { reportEditor } from '@/lib/reportEditor';
-import ReportEditorDialog from '@/components/ReportEditorDialog';
 import Toast from '@/components/Toast';
 import { BRIEFING_EXAMPLES, type BriefingExample } from '@/lib/mediaBriefingExamples';
 import { useMediaReadingState } from '@/lib/useMediaReadingState';
@@ -192,7 +190,9 @@ export default function MediaResponsePage() {
         selectedBriefingId: string;
     } | null>(null);
     
-    const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+    const [showPinDialog, setShowPinDialog] = useState(false);
+    const [pin, setPin] = useState('');
+    const [pinError, setPinError] = useState(false);
     
     const [toast, setToast] = useState<string | null>(null);
 
@@ -274,11 +274,17 @@ export default function MediaResponsePage() {
         void fetchBriefings();
     }, [fetchBriefings, fetchQA, isReady]);
 
-    const startEdit = () => {
-        editSnapshot.current = { questions, briefings: briefingExamples, selectedBriefingId };
-        setIsEditMode(true);
-        setShowPasswordDialog(false);
-        setToast('편집 모드가 활성화되었습니다.');
+    const handleVerifyPin = () => {
+        if (pin === '1234') {
+            editSnapshot.current = { questions, briefings: briefingExamples, selectedBriefingId };
+            setIsEditMode(true);
+            setShowPinDialog(false);
+            setPin('');
+            setPinError(false);
+            setToast('편집 모드가 활성화되었습니다.');
+        } else {
+            setPinError(true);
+        }
     };
 
     const handleCancelEdit = () => {
@@ -301,7 +307,7 @@ export default function MediaResponsePage() {
 
         setIsSaving(true);
         try {
-            const { error } = await reportEditor
+            const { error } = await supabase
                 .from('reports')
                 .upsert({
                     id: activeTab === 'briefing' ? 'media-briefing-examples' : 'media-responses',
@@ -472,7 +478,7 @@ export default function MediaResponsePage() {
                             {!isEditMode ? (
                                 <button
                                     type="button"
-                                    onClick={() => setShowPasswordDialog(true)}
+                                    onClick={() => setShowPinDialog(true)}
                                     className="btn btn-secondary"
                                     disabled={isBriefingTab ? isBriefingLoading : isLoading}
                                 >
@@ -595,8 +601,58 @@ export default function MediaResponsePage() {
                 </div>
             </div>
 
-            {showPasswordDialog && (
-                <ReportEditorDialog onSuccess={startEdit} onCancel={() => setShowPasswordDialog(false)} />
+            {/* PIN 검증 다이얼로그 */}
+            {showPinDialog && (
+                <div style={{
+                    position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
+                    background: 'rgba(0,0,0,0.5)', zIndex: 9999,
+                    display: 'flex', alignItems: 'center', justifyContent: 'center'
+                }}>
+                    <div className="card" style={{ width: '90%', maxWidth: '320px' }}>
+                        <div className="card-title">편집 권한 확인</div>
+                        <p style={{ fontSize: '14px', color: '#757575', marginBottom: '16px' }}>
+                            {isBriefingTab ? '브리핑 예문' : '질의응답'}을 수정하려면 관리자 PIN을 입력하세요.
+                        </p>
+                        <input
+                            type="password"
+                            className="form-input"
+                            value={pin}
+                            onChange={(e) => {
+                                setPin(e.target.value);
+                                setPinError(false);
+                            }}
+                            onKeyDown={(e) => e.key === 'Enter' && handleVerifyPin()}
+                            placeholder="PIN 입력"
+                            maxLength={4}
+                            autoFocus
+                        />
+                        {pinError && (
+                            <p style={{ color: '#D32F2F', fontSize: '13px', marginTop: '8px' }}>
+                                잘못된 PIN입니다.
+                            </p>
+                        )}
+                        <div style={{ display: 'flex', gap: '8px', marginTop: '16px' }}>
+                            <button 
+                                className="btn btn-secondary" 
+                                style={{ flex: 1 }}
+                                onClick={() => {
+                                    setShowPinDialog(false);
+                                    setPin('');
+                                    setPinError(false);
+                                }}
+                            >
+                                취소
+                            </button>
+                            <button 
+                                className="btn btn-primary" 
+                                style={{ flex: 1 }}
+                                onClick={handleVerifyPin}
+                            >
+                                확인
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
 
             {toast && <Toast message={toast} onClose={() => setToast(null)} />}
