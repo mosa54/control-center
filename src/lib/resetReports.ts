@@ -1,10 +1,10 @@
-import { supabase } from './supabase';
+import { reportEditor } from './reportEditor';
 
 // Other features, including the assembly roster, also store rows in reports.
 const reportIds = ['accident', 'casualty', 'building-register', 'building-plan', 'misc-docs', 'response-plan', 'field-command', 'resource-support'];
 
 export async function resetReports() {
-    const bucket = supabase.storage.from('report-files');
+    const bucket = reportEditor.storage.from('report-files');
     const files: string[] = [];
     for (const id of reportIds) {
         for (let offset = 0; ; offset += 100) {
@@ -17,8 +17,8 @@ export async function resetReports() {
         }
     }
 
-    await supabase.from('reports').delete().in('id', reportIds).throwOnError();
-    const { count } = await supabase.from('reports').select('id', { head: true, count: 'exact' })
+    await reportEditor.from('reports').delete().in('id', reportIds).throwOnError();
+    const { count } = await reportEditor.from('reports').select('id', { head: true, count: 'exact' })
         .in('id', reportIds).throwOnError();
     if (count !== 0) throw new Error('Reports remain after reset.');
 

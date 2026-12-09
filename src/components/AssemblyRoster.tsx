@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useApp } from '@/lib/store';
 import { supabase } from '@/lib/supabase';
+import { reportEditor } from '@/lib/reportEditor';
+import ReportEditorDialog from '@/components/ReportEditorDialog';
 import Toast from '@/components/Toast';
 
 const ROSTER_REPORT_ID = 'assembly-roster';
@@ -30,6 +32,7 @@ export default function AssemblyRoster({ onClose }: { onClose: () => void }) {
     const { checkedInEmployees } = useApp();
     const [dispatchInfo, setDispatchInfo] = useState('');
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving'>('idle');
+    const [showPasswordDialog, setShowPasswordDialog] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
     const originalDocumentTitleRef = useRef('');
     const lastAppliedUpdatedAtRef = useRef<string | null>(null);
@@ -151,7 +154,7 @@ export default function AssemblyRoster({ onClose }: { onClose: () => void }) {
     const handleSaveInfo = useCallback(async () => {
         setSaveStatus('saving');
         const updatedAt = new Date().toISOString();
-        const { error } = await supabase
+        const { error } = await reportEditor
             .from('reports')
             .upsert({
                 id: ROSTER_REPORT_ID,
@@ -274,7 +277,7 @@ export default function AssemblyRoster({ onClose }: { onClose: () => void }) {
                                 />
                             </div>
                             <button
-                                onClick={handleSaveInfo}
+                                onClick={() => setShowPasswordDialog(true)}
                                 className="btn btn-primary"
                                 disabled={saveStatus === 'saving'}
                                 style={{ height: '44px', padding: '0 16px', whiteSpace: 'nowrap' }}
@@ -297,6 +300,15 @@ export default function AssemblyRoster({ onClose }: { onClose: () => void }) {
                 </div>
             </div>
 
+            {showPasswordDialog && (
+                <ReportEditorDialog
+                    onSuccess={() => {
+                        setShowPasswordDialog(false);
+                        void handleSaveInfo();
+                    }}
+                    onCancel={() => setShowPasswordDialog(false)}
+                />
+            )}
             {toast && (
                 <Toast
                     message={toast}

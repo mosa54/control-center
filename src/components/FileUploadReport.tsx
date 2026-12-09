@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
+import { reportEditor } from '@/lib/reportEditor';
+import ReportEditorDialog from '@/components/ReportEditorDialog';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
@@ -55,44 +57,6 @@ export function UploadProgressBar({ progress }: { progress: ReportUploadProgress
                     background: '#1565C0',
                     transition: 'width 0.2s ease',
                 }} />
-            </div>
-        </div>
-    );
-}
-
-function PinModal({ onSuccess, onCancel }: { onSuccess: () => void; onCancel: () => void }) {
-    const [pin, setPin] = useState('');
-    const [error, setError] = useState(false);
-
-    const handleSubmit = () => {
-        if (pin === '1234') {
-            onSuccess();
-        } else {
-            setError(true);
-        }
-    };
-
-    return (
-        <div className="pin-overlay">
-            <div className="pin-modal">
-                <h3>🔒 PIN 입력</h3>
-                <p style={{ fontSize: '14px', color: '#757575', marginBottom: '16px' }}>
-                    파일 업로드를 위해 PIN을 입력하세요
-                </p>
-                <input
-                    type="password"
-                    value={pin}
-                    onChange={(e) => { setPin(e.target.value); setError(false); }}
-                    onKeyDown={(e) => e.key === 'Enter' && handleSubmit()}
-                    placeholder="····"
-                    maxLength={4}
-                    autoFocus
-                />
-                {error && <p style={{ color: '#D32F2F', fontSize: '14px', marginBottom: '8px' }}>잘못된 PIN입니다.</p>}
-                <div className="pin-modal-actions">
-                    <button className="btn btn-secondary" onClick={onCancel}>취소</button>
-                    <button className="btn btn-primary" onClick={handleSubmit}>확인</button>
-                </div>
             </div>
         </div>
     );
@@ -314,7 +278,7 @@ function FileUploadReportContent({ reportId, title, label, icon }: FileUploadRep
     const roleParam = isObserver ? '?role=observer' : '';
 
     const [isAuthed, setIsAuthed] = useState(false);
-    const [showPinModal, setShowPinModal] = useState(false);
+    const [showPasswordDialog, setShowPasswordDialog] = useState(false);
     const [showFullscreen, setShowFullscreen] = useState(false);
     const [data, setData] = useState<ReportData | null>(null);
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
@@ -475,7 +439,7 @@ function FileUploadReportContent({ reportId, title, label, icon }: FileUploadRep
         setUploadProgress({ phase: 'uploading', percent: 0 });
         try {
             const saveData = await prepareReportFileDataForSave(reportId, data, setUploadProgress);
-            const { error } = await supabase
+            const { error } = await reportEditor
                 .from('reports')
                 .upsert({ id: reportId, data: saveData, updated_at: new Date().toISOString() });
             if (error) throw error;
@@ -500,7 +464,7 @@ function FileUploadReportContent({ reportId, title, label, icon }: FileUploadRep
 
     const handleEdit = () => {
         if (isAuthed) return;
-        setShowPinModal(true);
+        setShowPasswordDialog(true);
     };
 
     const handleOpenFullscreen = useCallback(() => {
@@ -537,7 +501,7 @@ function FileUploadReportContent({ reportId, title, label, icon }: FileUploadRep
                             {hasFiles ? `업로드됨: ${fileNames}` : '파일(PDF, 이미지)을 업로드하거나 확인할 수 있습니다'}
                         </p>
                         <button className="btn btn-primary btn-block" onClick={handleEdit}>
-                            🔒 PIN 입력하여 파일 업로드
+                            🔒 파일 업로드
                         </button>
                         <button
                             className="btn btn-secondary btn-block"
@@ -550,10 +514,10 @@ function FileUploadReportContent({ reportId, title, label, icon }: FileUploadRep
                     </div>
                 </div>
 
-                {showPinModal && (
-                    <PinModal
-                        onSuccess={() => { setIsAuthed(true); setShowPinModal(false); }}
-                        onCancel={() => setShowPinModal(false)}
+                {showPasswordDialog && (
+                    <ReportEditorDialog
+                        onSuccess={() => { setIsAuthed(true); setShowPasswordDialog(false); }}
+                        onCancel={() => setShowPasswordDialog(false)}
                     />
                 )}
 

@@ -10,6 +10,7 @@ import { ScenarioDocument } from '@/lib/scenarioDocumentTypes';
 import { resetReports } from '@/lib/resetReports';
 import Toast from '@/components/Toast';
 import AssemblyRoster from '@/components/AssemblyRoster';
+import ReportEditorDialog from '@/components/ReportEditorDialog';
 
 export default function AdminPage() {
     const {
@@ -29,6 +30,7 @@ export default function AdminPage() {
     const [isScenarioUploading, setIsScenarioUploading] = useState(false);
     const [uploadedScenario, setUploadedScenario] = useState<Awaited<ReturnType<typeof getUploadedScenarioInfo>>>(null);
     const [reportResetBusy, setReportResetBusy] = useState(false);
+    const [showReportResetPassword, setShowReportResetPassword] = useState(false);
     const [scenarioLookupFailed, setScenarioLookupFailed] = useState(false);
     const [scenarioBusy, setScenarioBusy] = useState(true);
     const [isDeleting, setIsDeleting] = useState(false);
@@ -81,6 +83,22 @@ export default function AdminPage() {
         await setSessionMode(tempMode);
         await setSessionSummary(tempSummary);
         setToast('설정이 저장되었습니다.');
+    };
+
+    const handleResetReports = async () => {
+        setShowReportResetPassword(false);
+        if (!window.confirm('모든 사용자의 보고서 8종과 첨부파일을 삭제할까요? 삭제 후에는 복구할 수 없습니다.')) return;
+
+        setReportResetBusy(true);
+        try {
+            await resetReports();
+            setToast('보고서 초기화를 완료했습니다.');
+        } catch (error) {
+            console.error('Report reset failed:', error);
+            setToast('초기화를 완료하지 못했습니다. 다시 시도해 주세요.');
+        } finally {
+            setReportResetBusy(false);
+        }
     };
 
     const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -389,21 +407,15 @@ export default function AdminPage() {
                     <div className="card-title">보고서 초기화</div>
                     <p style={{ fontSize: 14, marginBottom: 12 }}>보고서 8종의 저장 내용과 첨부파일을 삭제합니다.</p>
                     <button type="button" className="btn btn-block" style={{ background: '#B71C1C', color: 'white' }}
-                        disabled={reportResetBusy} onClick={async () => {
-                            if (!window.confirm('모든 사용자의 보고서 8종과 첨부파일을 삭제할까요? 삭제 후에는 복구할 수 없습니다.')) return;
-                            setReportResetBusy(true);
-                            try {
-                                await resetReports();
-                                setToast('보고서 초기화를 완료했습니다.');
-                            } catch (error) {
-                                console.error('Report reset failed:', error);
-                                setToast('초기화를 완료하지 못했습니다. 다시 시도해 주세요.');
-                            } finally {
-                                setReportResetBusy(false);
-                            }
-                        }}>
+                        disabled={reportResetBusy} onClick={() => setShowReportResetPassword(true)}>
                         {reportResetBusy ? '초기화 중…' : '보고서 전체 초기화'}
                     </button>
+                    {showReportResetPassword && (
+                        <ReportEditorDialog
+                            onSuccess={() => void handleResetReports()}
+                            onCancel={() => setShowReportResetPassword(false)}
+                        />
+                    )}
                 </div>
 
                 {/* 응소 현황 초기화 */}
