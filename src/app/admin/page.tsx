@@ -94,8 +94,8 @@ export default function AdminPage() {
             await setExcelData(data);
             setToast(`엑셀 업로드 완료: 직원 ${data.employees.length}명, 임무 ${data.missions.length}개`);
         } catch (error) {
-            console.error('Excel parse error:', error);
-            setToast('엑셀 파일 파싱에 실패했습니다.');
+            console.error('Excel upload failed:', error);
+            setToast('엑셀 파일을 반영하지 못했습니다.');
         } finally {
             setIsUploading(false);
             e.target.value = '';

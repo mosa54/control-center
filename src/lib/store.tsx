@@ -419,8 +419,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const setExcelData = useCallback(async (data: ExcelData) => {
+        await supabase.from('system_settings').update({ excel_data: data }).eq('id', SETTINGS_ID).throwOnError();
         setExcelDataState(data);
-        await supabase.from('system_settings').update({ excel_data: data }).eq('id', SETTINGS_ID);
     }, []);
 
     const checkIn = useCallback(async (employee: Employee, dutyStatus?: '당번' | '비번'): Promise<string | null> => {

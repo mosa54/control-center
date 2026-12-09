@@ -105,24 +105,23 @@ export function getUniqueControlDepts(employees: Employee[]): string[] {
     return Array.from(depts);
 }
 
-// 고정된 통제단편성부 순서 (2열 그리드: 좌-우 교차 배열)
-// 왼쪽: 긴급구조통제단장, 대응계획부, 현장지휘부, 자원지원부
-// 오른쪽: 지휘보좌관, 본서 상황관리, 지원기관 연락관, 기동감찰
-// 고정된 통제단편성부 순서 (original: CounterBar용 좌우 교차)
+// 요약바의 2열 그리드 표시 순서
 export const CONTROL_DEPT_ORDER_ORIGINAL = [
     '긴급구조통제단장',
-    '지휘보좌관',
+    '안전관리',
     '대응계획부',
-    '본서 상황관리',
+    '지휘보좌관',
     '현장지휘부',
-    '지원기관 연락관',
+    '본서 상황관리',
     '자원지원부',
+    '지원기관 연락관',
     '기동감찰',
 ];
 
 // 고정된 통제단편성부 순서 (list: ControlDeptCards용 순차 목록)
 export const CONTROL_DEPT_ORDER_LIST = [
     '긴급구조통제단장',
+    '안전관리',
     '지휘보좌관',
     '대응계획부',
     '현장지휘부',
@@ -144,6 +143,7 @@ export function getOrderedControlDepts(employees: Employee[], orderArray: string
 // 통제단편성부 색상 (고정)
 export const CONTROL_DEPT_COLORS: Record<string, string> = {
     '긴급구조통제단장': '#FFD700',
+    '안전관리': '#546E7A',
     '지휘보좌관': '#E53935',
     '본서 상황관리': '#FB8C00',
     '기동감찰': '#795548',
